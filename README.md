@@ -1,4 +1,4 @@
-# henan-hua
+# henan-skill
 
 普通话 ⇄ 河南话翻译 Skill。正向默认郑州—开封通用口语；反向可纠正音近错字与误写。
 
@@ -8,8 +8,9 @@
 ## 结构
 
 ```
-henan-hua/
+.
 ├── SKILL.md                    触发条件与双向翻译流程
+├── README.md
 ├── references/
 │   ├── vocabulary.md           正向词表（普通话 → 河南话）
 │   ├── reverse.md              反向词表（含音近错字归一、排除后接）
@@ -26,11 +27,11 @@ henan-hua/
 命令行基线替换：
 
 ```bash
-python3 henan-hua/scripts/lookup.py --text "我不知道，没有吃饭。"
-python3 henan-hua/scripts/lookup.py --reverse "咱俩某以后"
-python3 henan-hua/scripts/lookup.py --word 冇
-python3 henan-hua/scripts/lookup.py --reverse-list
-python3 henan-hua/scripts/lookup.py --self-test
+python3 scripts/lookup.py --text "我不知道，没有吃饭。"
+python3 scripts/lookup.py --reverse "咱俩某以后"
+python3 scripts/lookup.py --word 冇
+python3 scripts/lookup.py --reverse-list
+python3 scripts/lookup.py --self-test
 ```
 
 脚本输出的是**基线结果**，需按 `grammar.md` / `reverse.md` 润色后交付，尤其不要保留普通话译文里的"哩、咧、嘞"。
@@ -41,6 +42,6 @@ python3 henan-hua/scripts/lookup.py --self-test
 
 ## 安装
 
-把 `henan-hua/` 复制或链接到 `~/.workbuddy/skills/henan-hua` 即可作为用户级 Skill 使用。本仓库中的版本为准。
+把本仓库根目录（除 `.git`、`.workbuddy`）复制或链接到 `~/.workbuddy/skills/henan-skill` 即可作为用户级 Skill 使用。本仓库中的版本为准。
 
-`python3 henan-hua/scripts/lookup.py --self-test` 通过即表示两张词表与双向替换逻辑正常。
+`python3 scripts/lookup.py --self-test` 通过即表示两张词表与双向替换逻辑正常。
