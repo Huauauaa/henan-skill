@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 """河南话双向词典查询与基线替换。数据源：references/{vocabulary,reverse}.md。"""
-from __future__ import annotations
-
 import argparse
 import re
 import sys
@@ -32,24 +30,16 @@ def variants(text):
 
 
 def forward():
-    items = []
-    for section, c in rows(REF / "vocabulary.md"):
-        if len(c) < 4 or not c[0] or not c[1]:
-            continue
-        items.append(dict(section=section, sources=[c[0]], targets=variants(c[1]),
-                          note=c[2], auto=c[3] == "是", blocked=set()))
-    return items
+    return [dict(section=s, sources=[c[0]], targets=variants(c[1]),
+                 note=c[2], auto=c[3] == "是", blocked=set())
+            for s, c in rows(REF / "vocabulary.md") if len(c) >= 4 and c[0] and c[1]]
 
 
 def backward():
-    items = []
-    for _, c in rows(REF / "reverse.md"):
-        if len(c) < 7 or not c[0] or not c[2]:
-            continue
-        items.append(dict(section="", sources=variants(c[0]), targets=variants(c[2]),
-                          normal=c[1], note=c[6], auto=c[5] == "是",
-                          blocked={v for v in re.split(r"[、，,]", c[4]) if v and v != "—"}))
-    return items
+    return [dict(section="", sources=variants(c[0]), targets=variants(c[2]),
+                 normal=c[1], note=c[6], auto=c[5] == "是",
+                 blocked={v for v in re.split(r"[、，,]", c[4]) if v and v != "—"})
+            for _, c in rows(REF / "reverse.md") if len(c) >= 7 and c[0] and c[2]]
 
 
 def replace(text, items):
@@ -79,13 +69,11 @@ def show(items, reverse=False, section=None):
         if e["section"] and e["section"] != last:
             print(f"## {e['section']}")
             last = e["section"]
-        src = "；".join(e["sources"])
-        tgt = "；".join(e["targets"])
+        src, tgt = "；".join(e["sources"]), "；".join(e["targets"])
         note = f"  # {e['note']}" if e["note"] not in {"", "—"} else ""
-        flag = "自动" if e["auto"] else "人工"
         mid = f" -> {e['normal']}" if reverse else ""
         blocked = f"  [排除:{'、'.join(sorted(e['blocked'])) or '—'}]" if reverse else ""
-        print(f"  {src}{mid} -> {tgt}  [{flag}]{blocked}{note}")
+        print(f"  {src}{mid} -> {tgt}  [{'自动' if e['auto'] else '人工'}]{blocked}{note}")
 
 
 def self_test():
@@ -131,8 +119,7 @@ def main():
             print("\n提示：基线结果需按 grammar.md 润色后方可交付。")
     else:
         p.print_help()
-    return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
